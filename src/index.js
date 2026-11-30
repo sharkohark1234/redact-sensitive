@@ -476,6 +476,24 @@ const PATTERNS = [
     regex: /(?<![A-Za-z0-9_-])ATBB[A-Za-z0-9+/=_-]{28,}(?![A-Za-z0-9+/=_-])/g,
   },
   {
+    name: 'brevoApiKey',
+    label: '[API_KEY]',
+    // Brevo (formerly Sendinblue) API keys: the literal `xkeysib-` prefix
+    // followed by 73 more characters — 81 total — made of letters, digits,
+    // underscores and hyphens. The exact length keeps bare `xkeysib-`
+    // mentions untouched, and lookarounds prevent partial matches.
+    regex: /(?<![A-Za-z0-9_-])xkeysib-[A-Za-z0-9_-]{73}(?![A-Za-z0-9_-])/g,
+  },
+  {
+    name: 'postmanApiKey',
+    label: '[API_KEY]',
+    // Postman API keys: the literal `PMAK-` prefix followed by 20–24
+    // hex characters. Allow the body to extend slightly beyond the minimum
+    // documented length so real keys still redact, without matching shorter
+    // strings that are unlikely to be Postman keys.
+    regex: /\bPMAK-[0-9a-fA-F]{20,32}\b/g,
+  },
+  {
     name: 'sendgridApiKey',
     label: '[API_KEY]',
     // SendGrid API keys: the literal `SG.` prefix, a 22-character

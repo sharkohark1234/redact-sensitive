@@ -1091,6 +1091,55 @@ test('mailchimpKey honours pattern filters and labels', () => {
   assert.equal(redact(key, { keepLabels: false, replacement: '***' }), '***');
 });
 
+// --- Issue #89: Brevo (Sendinblue) API keys (xkeysib-...) ---
+
+const brevoKey = () => `xkeysib-${'a'.repeat(56)}-${'b'.repeat(16)}`;
+
+test('redacts a Brevo API key as an API key', () => {
+  const key = brevoKey();
+  assert.equal(redact(`key ${key}`), 'key [API_KEY]');
+  const found = findSensitive(`key ${key}`);
+  assert.ok(found.some((f) => f.type === 'brevoApiKey' && f.value === key));
+});
+
+test('bare xkeysib- prefix stays untouched', () => {
+  assert.equal(redact('xkeysib-'), 'xkeysib-');
+  assert.equal(redact('use xkeysib- in your config'), 'use xkeysib- in your config');
+});
+
+test('brevoApiKey honours pattern filters and labels', () => {
+  const key = brevoKey();
+  assert.equal(redact(key, { except: ['brevoApiKey'] }), key);
+  assert.equal(redact(key, { labels: { brevoApiKey: '[BREVO]' } }), '[BREVO]');
+});
+
+// --- Issue #90: Postman API keys (PMAK-...) ---
+
+const postmanKey = () => `PMAK-${'a'.repeat(24)}`;
+
+test('redacts a Postman API key as an API key', () => {
+  const key = postmanKey();
+  assert.equal(redact(`key ${key}`), 'key [API_KEY]');
+  const found = findSensitive(`key ${key}`);
+  assert.ok(found.some((f) => f.type === 'postmanApiKey' && f.value === key));
+});
+
+test('bare PMAK- prefix stays untouched', () => {
+  assert.equal(redact('PMAK-'), 'PMAK-');
+  assert.equal(redact('version PMAK-1'), 'version PMAK-1');
+});
+
+test('short Postman-like keys (under 20 hex chars) stay untouched', () => {
+  const short = `PMAK-${'a'.repeat(19)}`;
+  assert.equal(redact(`key ${short}`), `key ${short}`);
+});
+
+test('postmanApiKey honours pattern filters and labels', () => {
+  const key = postmanKey();
+  assert.equal(redact(key, { except: ['postmanApiKey'] }), key);
+  assert.equal(redact(key, { labels: { postmanApiKey: '[POSTMAN]' } }), '[POSTMAN]');
+});
+
 // --- Issue #50: Hugging Face tokens (hf_...) ---
 
 // Obvious placeholder assembled at runtime so no token-shaped literal is
