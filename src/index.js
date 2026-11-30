@@ -487,10 +487,10 @@ const PATTERNS = [
   {
     name: 'postmanApiKey',
     label: '[API_KEY]',
-    // Postman API keys: the literal `PMAK-` prefix followed by 20–24
-    // hex characters. Allow the body to extend slightly beyond the minimum
-    // documented length so real keys still redact, without matching shorter
-    // strings that are unlikely to be Postman keys.
+    // Postman API keys: the literal `PMAK-` prefix followed by 20–32
+    // hex characters. The documented minimum is 20; the upper bound of 32
+    // accommodates real keys that may run slightly over the documented maximum
+    // without matching shorter strings that are unlikely to be Postman keys.
     regex: /\bPMAK-[0-9a-fA-F]{20,32}\b/g,
   },
   {
