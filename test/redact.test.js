@@ -1593,6 +1593,43 @@ test('resendApiKey honours pattern filters and labels', () => {
   assert.equal(redact(token, { keepLabels: false, replacement: '***' }), '***');
 });
 
+// --- Issue #100: Groq API keys (gsk_...) ---
+
+// Placeholder assembled at runtime so no key-shaped literal is committed:
+// `gsk_` + 52 alphanumeric characters, the shape Groq keys have.
+const groqToken = () => `gsk_${'aB3'.repeat(17)}x`;
+
+test('redacts a Groq API key as an API key', () => {
+  const token = groqToken();
+  assert.equal(redact(`key is ${token}`), 'key is [API_KEY]');
+  assert.equal(redact(`GROQ_API_KEY=${token}`), 'GROQ_API_KEY=[API_KEY]');
+  assert.equal(redact(`{"apiKey":"${token}"}`), '{"apiKey":"[API_KEY]"}');
+  const found = findSensitive(`key is ${token}`);
+  assert.ok(found.some((f) => f.type === 'groqApiKey' && f.value === token));
+});
+
+test('short or overlong gsk_ strings stay untouched', () => {
+  for (const text of [
+    'gsk_',
+    'gsk_abc',
+    'gsk_...',
+    `gsk_${'a'.repeat(51)}`,
+    `gsk_${'a'.repeat(53)}`,
+    'see gsk_ in the docs',
+  ]) {
+    assert.equal(redact(text), text);
+    assert.deepEqual(findSensitive(text, { only: ['groqApiKey'] }), []);
+  }
+});
+
+test('groqApiKey honours pattern filters and labels', () => {
+  const token = groqToken();
+  assert.equal(redact(token, { except: ['groqApiKey'] }), token);
+  assert.equal(redact(token, { only: ['groqApiKey'] }), '[API_KEY]');
+  assert.equal(redact(token, { labels: { groqApiKey: '[GROQ]' } }), '[GROQ]');
+  assert.equal(redact(token, { keepLabels: false, replacement: '***' }), '***');
+});
+
 // --- Issue #53: Linear API keys (lin_api_...) ---
 
 // Placeholder assembled at runtime so no key-shaped literal is
