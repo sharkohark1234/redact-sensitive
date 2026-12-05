@@ -312,8 +312,7 @@ object has the same shape as the original.
 | Phone | `+1 555-123-4567`, `+91 98765 43210` → `[PHONE]` |
 | Credit card | Luhn-validated, 13–19 digits → `[CARD]` |
 | IBAN | Country length and checksum validated, `DE89 3704 0044 0532 0130 00` → `[IBAN]` |
-| API keys | Airtable `pat` + 14 alphanumeric characters, Grafana service account `glsa_…`, PlanetScale service `pscale_tkn_…`, GitHub `ghp_…` / `github_pat_…`, PyPI `pypi-…`, npm `npm_…`, Hugging Face `hf_…`, Figma `figd_…`, OpenAI `sk-…` / `sk-proj-…` / `sk-svcacct-…`, OpenRouter `sk-or-v1-…`, Anthropic `sk-ant-api03-…` / `sk-ant-admin01-…`, Google `AIza…`, Stripe `sk_live_…` / `sk_test_…` / `rk_live_…` / `rk_test_…`, Resend `re_…_…`, LangSmith `lsv2_pt_…`, Groq `gsk_…`, CircleCI `CCIPAT_…`, Dynatrace `dt0c01.…`, Pulumi `pul-…`, Databricks `dapi…`, HubSpot `pat-na1-…` / `pat-eu1-…`, Contentful `CFPAT-…`, Doppler `dp.pt.…` / `dp.st.…` / `dp.sa.…`, PagerDuty (context-bound) `PAGERDUTY_TOKEN=…`, Linear `lin_api_…`, Mapbox secret `sk.eyJ…` (public `pk.eyJ…` left alone), Bitbucket access `ATBB…`, AWS `AKIA…` / `ASIA…`, Mailchimp `<32 hex>-us14`, Mailgun `key-…`, Square `sq0atp-…`, Brevo `xkeysib-…`, Postman `PMAK-…`, Slack `xoxb-…` / `xoxe-…`, SendGrid `SG.…`, Twilio `SK…`, Telegram bot `<id>:<secret>`, Discord bot `<id>.<ts>.<hmac>`, Shopify `shpat_…` → `[TOKEN]` / `[API_KEY]`,  Atlassian Cloud `ATATT3` + 186 base64url characters → `[TOKEN]` | 
-| JWT | `eyJ…` → `[TOKEN]` |
+| API keys | Airtable `pat` + 14 alphanumeric characters, Grafana service account `glsa…`, PlanetScale service `pscale_tkn_…`, GitHub `ghp_…` / `github_pat_…`, PyPI `pypi-…`, npm `npm_…`, Hugging Face `hf_…`, Figma `figd_…`, OpenAI `sk-…` / `sk-proj-…` / `sk-svcacct-…`, OpenRouter `sk-or-v1-…`, Anthropic `sk-ant-api03-…` / `sk-ant-admin01-…`, Google `AIza…`, Stripe `sk_live_…` / `sk_test_…` / `rk_live_…` / `rk_test_…`, Resend `re_…_…`, LangSmith `lsv2_pt_…`, Groq `gsk_…`, CircleCI `CCIPAT_…`, Dynatrace `dt0c01.…`, Pulumi `pul-…`, Databricks `dapi…`, HubSpot `pat-na1-…` / `pat-eu1-…`, Contentful `CFPAT-…`, Doppler `dp.pt.…` / `dp.st.…` / `dp.sa.…`, PagerDuty (context-bound) `PAGERDUTY_TOKEN=…`, Linear `lin_api_…`, Mapbox secret `sk.eyJ…` (public `pk.eyJ…` left alone), Bitbucket access `ATBB…`, AWS `AKIA…` / `ASIA…`, Mailchimp `<32 hex>-us14`, Mailgun `key-…`, Square `sq0atp-…`, Brevo `xkeysib-…`, Postman `PMAK-…`, Cloudflare API tokens (`cfut_…`, `cfat_…`, `cfk_…` with 40-character body and checksum), Slack `xoxb-…` / `xoxe-…`, SendGrid `SG.…`, Twilio `SK…`, Telegram bot `<id>:<secret>`, Discord bot `<id>.<ts>.<hmac>`, Shopify `shpat_…` → `[TOKEN]` / `[API_KEY]`, Atlassian Cloud `ATATT3` + 186 base64url characters → `[TOKEN]` |
 | GitLab access tokens (`gitlabToken`) | `glpat-` + 20 or more base64url characters → `[TOKEN]` |
 | DigitalOcean tokens (`digitalOceanToken`) | `dop_v1_`, `doo_v1_` or `dor_v1_` + 64 hex characters → `[TOKEN]` |
 | Supabase access tokens (`supabaseToken`) | `sbp_`, `sbp_oauth_` or `sbp_v0_` + 40 lowercase hex characters → `[TOKEN]` |
@@ -363,6 +362,18 @@ Run the benchmark with `npm run bench`.
 ## Contributors
 
 redact-sensitive exists thanks to everyone who has contributed code, fixes and ideas — this wall grows on its own as new pull requests land:
+
+<a href="https://github.com/sharkohark1234/redact-sensitive/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=sharkohark1234/redact-sensitive" alt="contributors" />
+</a>
+
+## License
+
+MIT. See [LICENSE](LICENSE).
+
+
+
+sitive exists thanks to everyone who has contributed code, fixes and ideas — this wall grows on its own as new pull requests land:
 
 <a href="https://github.com/sharkohark1234/redact-sensitive/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=sharkohark1234/redact-sensitive" alt="contributors" />

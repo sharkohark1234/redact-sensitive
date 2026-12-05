@@ -1274,6 +1274,66 @@ test('newRelicApiKey honours pattern filters and labels', () => {
   assert.equal(redact(key, { keepLabels: false, replacement: '***' }), '***');
 });
 
+// --- Issue #118: Cloudflare API tokens (cfut_ / cfat_ / cfk_) ---
+
+// Synthetic placeholders assembled at runtime: a 40-character body plus a
+// non-empty checksum-like suffix. No real or realistic credential is stored.
+const cloudflareToken = (prefix) => `${prefix}${'a'.repeat(40)}${'b'.repeat(4)}`;
+const CLOUDFLARE_PREFIXES = ['cfut_', 'cfat_', 'cfk_'];
+const CLOUDFLARE_ONLY = { only: ['cloudflareApiToken'] };
+
+test('redacts current Cloudflare API token prefixes as [TOKEN]', () => {
+  for (const prefix of CLOUDFLARE_PREFIXES) {
+    const token = cloudflareToken(prefix);
+    assert.equal(redact(token), '[TOKEN]', prefix);
+    assert.equal(
+      redact(`Cloudflare credential: ${token}`),
+      'Cloudflare credential: [TOKEN]',
+      prefix,
+    );
+    assert.equal(redact(`Value (${token}).`), 'Value ([TOKEN]).', prefix);
+    assert.deepEqual(findSensitive(token, CLOUDFLARE_ONLY), [
+      { type: 'cloudflareApiToken', value: token, index: 0 },
+    ]);
+  }
+});
+
+test('Cloudflare matching requires a complete prefixed value and respects boundaries', () => {
+  for (const prefix of CLOUDFLARE_PREFIXES) {
+    const tokenWithoutChecksum = `${prefix}${'a'.repeat(40)}`;
+    const tooShort = `${prefix}${'a'.repeat(39)}${'b'.repeat(1)}`;
+    for (const text of [
+      tokenWithoutChecksum,
+      tooShort,
+      `${prefix}short`,
+      `x${cloudflareToken(prefix)}`,
+      `_${cloudflareToken(prefix)}`,
+      `-${cloudflareToken(prefix)}`,
+    ]) {
+      assert.equal(redact(text), text, text);
+      assert.deepEqual(findSensitive(text, CLOUDFLARE_ONLY), [], text);
+    }
+  }
+
+  for (const text of [
+    `CFUT_${'a'.repeat(40)}${'b'.repeat(4)}`,
+    `cfua_${'a'.repeat(40)}${'b'.repeat(4)}`,
+    `cloudflare_${'a'.repeat(40)}${'b'.repeat(4)}`,
+  ]) {
+    assert.equal(redact(text), text, text);
+    assert.deepEqual(findSensitive(text, CLOUDFLARE_ONLY), [], text);
+  }
+});
+
+test('cloudflareApiToken honours pattern filters and replacement labels', () => {
+  const token = cloudflareToken('cfut_');
+  assert.equal(redact(token, { except: ['cloudflareApiToken'] }), token);
+  assert.equal(redact(token, CLOUDFLARE_ONLY), '[TOKEN]');
+  assert.equal(redact(token, { only: ['openaiKey'] }), token);
+  assert.equal(redact(token, { labels: { cloudflareApiToken: '[CLOUDFLARE]' } }), '[CLOUDFLARE]');
+  assert.equal(redact(token, { keepLabels: false, replacement: '***' }), '***');
+});
+
 // --- Issue #121: Railway API tokens (context-bound) ---
 
 // Synthetic UUID v4 placeholders, assembled without storing a token literal.

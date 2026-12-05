@@ -541,6 +541,17 @@ const PATTERNS = [
     regex: /(?<![A-Za-z0-9_-])AIza[0-9A-Za-z_-]{35}(?![A-Za-z0-9_-])/g,
   },
   {
+    name: 'cloudflareApiToken',
+    label: '[TOKEN]',
+    // Current Cloudflare credentials use one of three distinct prefixes:
+    // cfut_, cfat_ or cfk_. The issue specifies a 40-character body plus a
+    // checksum, but does not state the checksum length or alphabet. Require
+    // at least one checksum character after the 40-character body and consume
+    // the entire contiguous token-like suffix so no part of it is left visible.
+    // Legacy unprefixed values are intentionally not matched without context.
+    regex: /(?<![A-Za-z0-9_-])cf(?:ut|at|k)_[A-Za-z0-9_-]{41,}(?![A-Za-z0-9_-])/g,
+  },
+  {
     name: 'stripeKey',
     label: '[API_KEY]',
     // Stripe secret keys: sk_live_... / sk_test_... plus restricted keys

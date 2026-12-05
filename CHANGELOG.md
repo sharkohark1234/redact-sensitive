@@ -4,6 +4,7 @@ All notable changes to redact-sensitive are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+<<<<<<< HEAD
 - Added a `pagerdutyApiToken` pattern for PagerDuty REST API keys (20 characters from
   `[A-Za-z0-9_-]`), matched only next to a PagerDuty key name because a bare
   20-character body is indistinguishable from an identifier.
@@ -19,6 +20,9 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Added a `hubspotAccessToken` pattern for HubSpot private app access tokens
   (`pat-na1-` / `pat-eu1-` + a hexadecimal UUID).
   ([#130](https://github.com/sharkohark1234/redact-sensitive/issues/130)).
+- Added a `cloudflareApiToken` pattern for Cloudflare API tokens (`cfut_` / `cfat_` / `cfk_` + 40-character body + checksum), redacted as `[TOKEN]`.
+  ([#118](https://github.com/sharkohark1234/redact-sensitive/issues/118)).
+ e6cb09a (Restore Brevo and Postman patterns)
 - Added a `langsmithApiKey` pattern for LangSmith personal access tokens (`lsv2_pt_` + 32 lowercase hex characters + `_` + 10 lowercase hex characters).
   ([#131](https://github.com/sharkohark1234/redact-sensitive/issues/131)).
 - Added a `pulumiAccessToken` pattern for Pulumi Cloud access tokens (`pul-` + 40 lowercase hex characters).
