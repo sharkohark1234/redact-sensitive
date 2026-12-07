@@ -4,6 +4,9 @@ All notable changes to redact-sensitive are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+- Fixed `findSensitive()` hanging on custom descriptors without a global flag
+  and on zero-width Unicode matches before surrogate pairs. Scans now use the
+  native match iterator and retain capture-group spans and UTF-16 offsets (#155).
 - Added a `pagerdutyApiToken` pattern for PagerDuty REST API keys (20 characters from
   `[A-Za-z0-9_-]`), matched only next to a PagerDuty key name because a bare
   20-character body is indistinguishable from an identifier.

@@ -122,6 +122,8 @@ findSensitive('mongodb://user:abc123@localhost:27017/db');
 
 Custom patterns are reported as type `'custom'` with the whole match, unless the entry names the secret part: `spanGroup` (a capture group number) or `spanFor(match, groups)` (returns `[start, end]` offsets into the match, one pair per secret). Custom matches are always reported, even where a built-in type found the same text.
 
+`findSensitive()` scans custom patterns globally, including descriptors with flags such as `'i'`. Empty matches are omitted, and Unicode patterns advance by complete code points so a zero-width match before an emoji cannot stall the scan. Returned indexes remain UTF-16 string offsets.
+
 ```js
 findSensitive('order=12345', { custom: [{ pattern: 'order=(\\d+)', spanGroup: 1 }] });
 // [{ type: 'custom', value: '12345', index: 6 }]

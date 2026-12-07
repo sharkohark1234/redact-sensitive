@@ -2,10 +2,71 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
 const { redact, redactObject, findSensitive } = require('../src/index.js');
 
 test('redacts an email address', () => {
   assert.equal(redact('Contact ana@example.com please'), 'Contact [EMAIL] please');
+});
+
+test('findSensitive scans custom descriptors with non-global flags without hanging', () => {
+  const result = JSON.parse(execFileSync(process.execPath, ['--max-old-space-size=32', '-e', String.raw`
+    const { findSensitive } = require(process.argv[1]);
+    console.log(JSON.stringify({
+      plain: findSensitive('SECRET secret', { only: [], custom: [{ pattern: 'secret', flags: 'i' }] }),
+      spans: findSensitive('ORDER=123, order=456', {
+        only: [], custom: [{ pattern: 'order=(\\d+)', flags: 'i', spanGroup: 1 }],
+      }),
+      sticky: findSensitive('secretsecret!', { only: [], custom: [{ pattern: 'secret', flags: 'y' }] }),
+    }));
+  `, require.resolve('../src/index.js')], { encoding: 'utf8', timeout: 5000 }));
+  assert.deepEqual(result, {
+    plain: [
+      { type: 'custom', value: 'SECRET', index: 0 },
+      { type: 'custom', value: 'secret', index: 7 },
+    ],
+    spans: [
+      { type: 'custom', value: '123', index: 6 },
+      { type: 'custom', value: '456', index: 17 },
+    ],
+    sticky: [
+      { type: 'custom', value: 'secret', index: 0 },
+      { type: 'custom', value: 'secret', index: 6 },
+    ],
+  });
+});
+
+test('findSensitive advances empty Unicode matches past complete code points', () => {
+  const result = JSON.parse(execFileSync(process.execPath, ['--max-old-space-size=32', '-e', String.raw`
+    const { findSensitive } = require(process.argv[1]);
+    const regex = /secret|(?:)/gu;
+    regex.lastIndex = 2;
+    const result = {
+      findings: findSensitive('😀secret😀secret', { only: [], custom: [regex] }),
+      lastIndex: regex.lastIndex,
+      empty: findSensitive('😀', { only: [], custom: [/(?:)/gu] }),
+      emptyWithCapture: findSensitive('😀secret secret', {
+        only: [], custom: [{ pattern: '(?=(secret))', flags: 'u', spanGroup: 1 }],
+      }),
+      loneSurrogate: findSensitive('\uD800secret', { only: [], custom: [/secret|(?:)/gu] }),
+    };
+    let unicodeSets;
+    try { unicodeSets = new RegExp('secret|(?:)', 'gv'); }
+    catch (error) { if (!(error instanceof SyntaxError)) throw error; }
+    if (unicodeSets) result.unicodeSets = findSensitive('😀secret', { only: [], custom: [unicodeSets] });
+    console.log(JSON.stringify(result));
+  `, require.resolve('../src/index.js')], { encoding: 'utf8', timeout: 5000 }));
+  assert.deepEqual(result.findings, [
+    { type: 'custom', value: 'secret', index: 2 },
+    { type: 'custom', value: 'secret', index: 10 },
+  ]);
+  assert.equal(result.lastIndex, 2);
+  assert.deepEqual(result.empty, []);
+  assert.deepEqual(result.emptyWithCapture, []);
+  assert.deepEqual(result.loneSurrogate, [{ type: 'custom', value: 'secret', index: 1 }]);
+  if ('unicodeSets' in result) {
+    assert.deepEqual(result.unicodeSets, [{ type: 'custom', value: 'secret', index: 2 }]);
+  }
 });
 
 test('redacts a phone number', () => {
