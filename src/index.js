@@ -1191,11 +1191,13 @@ function findSensitive(input, options = {}) {
 function patternFindings(input, pattern, type) {
   // spanGroup needs the group's position, which the `d` flag provides.
   const wantIndices = pattern.spanGroup !== undefined && !pattern.regex.hasIndices;
-  const regex = new RegExp(pattern.regex.source, pattern.regex.flags + (wantIndices ? 'd' : ''));
+  const regex = new RegExp(
+    pattern.regex.source,
+    pattern.regex.flags + (pattern.regex.global ? '' : 'g') + (wantIndices ? 'd' : ''),
+  );
   const findings = [];
-  let match;
-  while ((match = regex.exec(input)) !== null) {
-    if (match[0].length === 0) regex.lastIndex++;
+  for (const match of input.matchAll(regex)) {
+    if (match[0].length === 0) continue;
     if (pattern.validate && !pattern.validate(match[0])) continue;
     for (const [start, end] of secretSpans(pattern, match)) {
       // An empty span has nothing to leak, so it is not reported.
